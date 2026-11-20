@@ -1,0 +1,114 @@
+function doGet() {
+  return HtmlService.createTemplateFromFile("Index").evaluate().setTitle("Form Pendaftaran")
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    
+}
+
+function submitForm(formData) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(30000); // tunggu max 30s
+  } catch (e) {
+    return "Sedang sibuk, coba lagi sebentar!";
+  }
+
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName("PendaftaranEvent");
+    if (!sheet) return "Sheet 'PendaftaranEvent' tidak ditemukan!";
+
+    // --- sanitasi & validasi WhatsApp ---
+    formData.wa = String(formData.wa || "").trim();
+    const waClean = formData.wa.replace(/[^\d]/g, "");
+    if (!/^62\d{8,15}$/.test(waClean)) {
+      return "Nomor WhatsApp harus diawali 62 dan panjang 10–17 digit.";
+    }
+    formData.wa = waClean;
+
+    // --- Cek duplikat (Email = col 5, WA = col 6) ---
+    const lastRow = sheet.getLastRow();
+    const dataRows = lastRow > 1 ? lastRow - 1 : 0;
+    if (dataRows > 0) {
+      const allData = sheet.getRange(2, 5, dataRows, 2).getValues();
+      for (const row of allData) {
+        const emailExisting = String(row[0] || "").trim().toLowerCase();
+        const waExisting = String(row[1] || "").trim();
+        if (emailExisting === String(formData.email || "").trim().toLowerCase()) {
+          return "Email sudah terdaftar!";
+        }
+        if (waExisting === formData.wa) {
+          return "Nomor WhatsApp sudah terdaftar!";
+        }
+      }
+    }
+
+    // --- Nomor urut ---
+    const noUrut = lastRow; // karena row1 header
+
+    // --- Buat No Peserta unik ---
+    const today = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyyMMdd");
+    const running = ("000" + noUrut).slice(-4); // 4 digit
+    const noPeserta = `EVT-${today}-${running}`;
+
+    // --- Simpan data ---
+    const newRow = lastRow + 1;
+    sheet.getRange(newRow, 1, 1, 10).setValues([[
+      noUrut,
+      noPeserta,
+      new Date(),
+      formData.nama || "",
+      formData.email || "",
+      formData.wa || "",
+      formData.gender || "",
+      formData.dob || "",
+      formData.alamat || "",
+      formData.catatan || ""
+    ]]);
+
+    // Tambahkan formula hyperlink di kolom terakhir (kolom ke-11)
+    const waLink = "https://wa.me/" + formData.wa;
+    sheet.getRange(newRow, 11).setFormula(`=HYPERLINK("${waLink}"; "Chat")`);
+
+    // Kirim email konfirmasi
+    const subject = "Konfirmasi Pendaftaran";
+    const htmlBody = `
+      <html>
+        <body style="font-family: Arial, sans-serif; background:#f9f9f9; padding:20px;">
+          <div style="max-width:600px; margin:auto; background:#ffffff; border-radius:10px; padding:25px; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+            <h2 style="color:#0097e6; text-align:center;">Terima Kasih Telah Mendaftar!</h2>
+            <p>Halo <b>${formData.nama}</b>,</p>
+            <p>Terima kasih telah mendaftar pada event kami. Berikut detail pendaftaran Anda:</p>
+            <table style="width:100%; border-collapse:collapse; margin:15px 0;">
+              <tr><td style="padding:8px; border-bottom:1px solid #eee;">🆔 Nomor Peserta</td><td style="padding:8px; border-bottom:1px solid #eee;"><b>${noPeserta}</b></td></tr>
+              <tr><td style="padding:8px; border-bottom:1px solid #eee;">📧 Email</td><td style="padding:8px; border-bottom:1px solid #eee;">${formData.email}</td></tr>
+              <tr><td style="padding:8px; border-bottom:1px solid #eee;">📱 WhatsApp</td><td style="padding:8px; border-bottom:1px solid #eee;">${formData.wa}</td></tr>
+              <tr><td style="padding:8px; border-bottom:1px solid #eee;">👤 Gender</td><td style="padding:8px; border-bottom:1px solid #eee;">${formData.gender}</td></tr>
+              <tr><td style="padding:8px; border-bottom:1px solid #eee;">🎂 Tanggal Lahir</td><td style="padding:8px; border-bottom:1px solid #eee;">${formData.dob}</td></tr>
+              <tr><td style="padding:8px; border-bottom:1px solid #eee;">📍 Alamat</td><td style="padding:8px; border-bottom:1px solid #eee;">${formData.alamat}</td></tr>
+            </table>
+            <p style="margin-top:15px;">Simpan Nomor Peserta Anda untuk keperluan verifikasi.</p>
+            <p style="margin-top:20px; font-size:14px; color:#555;">
+              Salam hangat,<br><b>Hery Story</b>
+            </p>
+            <hr style="margin:25px 0; border:none; border-top:1px solid #eee;">
+            <p style="font-size:12px; color:#888; text-align:center;">
+              Email ini dikirim otomatis, mohon tidak membalas langsung.
+            </p>
+          </div>
+        </body>
+      </html>`;
+    
+    MailApp.sendEmail({
+      to: formData.email,
+      subject: subject,
+      htmlBody: htmlBody,
+      name: "Tim Event",
+      noReply: true
+    });
+
+    return `Pendaftaran berhasil! No Peserta Anda: ${noPeserta}. Konfirmasi sudah dikirim ke email.`;
+  } finally {
+    lock.releaseLock();
+  }
+}

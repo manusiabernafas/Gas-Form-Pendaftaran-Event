@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Registrasi</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Bootstrap & Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Flatpickr -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background:#f0f2f5;
+  padding:20px;
+}
+
+/* Container dengan animasi masuk */
+.form-container {
+  max-width:600px;
+  margin:auto;
+  background:#fff;
+  border-radius:15px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.1);
+  padding:35px 30px;
+  animation: fadeUp 0.6s ease-out;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.form-header {
+  text-align:center;
+  margin-bottom:25px;
+}
+
+.form-header img {
+  height:60px;
+  width:auto;
+  margin-bottom:10px;
+}
+
+.form-header h2 {
+  color:#2c3e50;
+  font-weight:600;
+  font-size:24px;
+  margin:0;
+}
+
+/* Floating label input */
+.input-card {
+  position:relative;
+  margin-bottom:15px;
+}
+
+.input-card input,
+.input-card textarea,
+.input-card select {
+  width:100%;
+  padding:14px 14px 14px 40px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  outline:none;
+  background:#fff;
+  font-size:14px;
+  transition:0.3s;
+}
+
+/* Focus + Hover effect */
+.input-card input:hover,
+.input-card textarea:hover,
+.input-card select:hover {
+  border-color:#74b9ff;
+  box-shadow:0 0 8px rgba(0,151,230,0.15);
+}
+.input-card input:focus,
+.input-card textarea:focus,
+.input-card select:focus {
+  border-color:#0097e6;
+  box-shadow:0 0 5px rgba(0,151,230,0.25);
+}
+
+/* Icon */
+.input-card i {
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#777;
+  font-size:16px;
+  transition:0.3s;
+}
+.input-card:focus-within i {
+  color:#0097e6;
+}
+
+/* Floating label */
+.input-card label {
+  position:absolute;
+  left:40px;
+  top:14px;
+  color:#777;
+  font-size:14px;
+  pointer-events:none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Floating aktif */
+.input-card input:focus + label,
+.input-card textarea:focus + label,
+.input-card select:focus + label,
+.input-card input:not(:placeholder-shown) + label,
+.input-card textarea:not(:placeholder-shown) + label,
+.input-card select:valid + label {
+  top: -8px;
+  font-size: 12px;
+  color: #0097e6;
+  background: #fff;
+  padding: 0 5px;
+}
+
+/* Checkbox */
+.form-check-label { font-size:14px; color:#2c3e50; }
+.form-check-input { accent-color:#0097e6; width:18px; height:18px; }
+
+/* Button dengan micro interaction */
+button {
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#0097e6;
+  color:#fff;
+  font-size:16px;
+  font-weight:500;
+  transition: background 0.3s, transform 0.2s;
+}
+
+button:hover {
+  background:#0652dd;
+  transform: scale(1.03);
+}
+button:active {
+  transform: scale(0.97);
+}
+
+@media(max-width:576px){
+  .form-container { padding:30px 20px; }
+  .form-header h2 { font-size:22px; }
+}
+
+/* Dropdown gender fix */
+.input-card select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right:35px; /* ruang arrow */
+  background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="gray"><path d="M4 6l4 4 4-4z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
+}
+</style>
+</head>
+<body>
+<div class="form-container">
+  <div class="form-header">
+    <img src="https://drive.google.com/thumbnail?id=1nGLifMcSpAk5x8Ckb1K_Hmy5r91YLJIO&sz=w1000" alt="Logo">
+    <h2>Pendaftaran Event</h2>
+  </div>
+
+  <form id="pendaftaranForm" novalidate>
+    <div class="input-card"><i class="bi bi-person"></i><input type="text" name="nama" placeholder=" " required><label>Nama Lengkap</label></div>
+    <div class="input-card"><i class="bi bi-envelope"></i><input type="email" name="email" placeholder=" " required><label>Email</label></div>
+    <div class="input-card"><i class="bi bi-whatsapp"></i><input type="text" name="wa" placeholder=" " required><label>No. WhatsApp (62...)</label></div>
+
+    <!-- Dropdown gender -->
+    <div class="input-card">
+      <i class="bi bi-gender-ambiguous"></i>
+      <select name="gender" required>
+        <option value="" disabled selected></option>
+        <option value="Laki-laki">Laki-laki</option>
+        <option value="Perempuan">Perempuan</option>
+      </select>
+      <label>Jenis Kelamin</label>
+    </div>
+
+    <div class="input-card"><i class="bi bi-calendar"></i><input id="dobPicker" type="text" name="dob" placeholder=" " required><label>Tanggal Lahir</label></div>
+    <div class="input-card"><i class="bi bi-geo-alt"></i><input type="text" name="alamat" placeholder=" " required><label>Alamat / Kota</label></div>
+    <div class="input-card"><i class="bi bi-chat-text"></i><textarea name="catatan" placeholder=" " required></textarea><label>Pertanyaan / Catatan</label></div>
+    <div class="form-check mb-3">
+      <input type="checkbox" name="agree" class="form-check-input" required>
+      <label class="form-check-label">Saya setuju dengan syarat & ketentuan</label>
+    </div>
+    <button type="submit">Daftar Sekarang</button>
+  </form>
+</div>
+
+<script>
+flatpickr("#dobPicker", { 
+  dateFormat:"Y-m-d", 
+  maxDate: new Date().getFullYear()-1 + "-12-31", 
+  disableMobile:true 
+});
+
+const form = document.getElementById("pendaftaranForm");
+function validateForm(data){
+  if(!data.nama) return "Nama wajib diisi";
+  if(!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return "Email tidak valid";
+  if(!data.wa || !/^62\d{8,15}$/.test(data.wa)) return "Nomor WA harus diawali 62 dan panjang 10–17 digit";
+  if(!data.gender) return "Pilih jenis kelamin";
+  if(!data.dob) return "Tanggal lahir wajib diisi";
+  if(!data.alamat) return "Alamat wajib diisi";
+  if(!data.catatan) return "Catatan wajib diisi";
+  if(!data.agree) return "Anda harus menyetujui syarat & ketentuan";
+  return null;
+}
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  const formData = Object.fromEntries(new FormData(form));
+  const err = validateForm(formData);
+  if(err){ Swal.fire({ icon:'error', title:'Oops...', text:err }); return; }
+  Swal.fire({ title:'Sedang memproses...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+  google.script.run.withSuccessHandler(msg=>{
+    Swal.close();
+    if(msg.includes("berhasil")){ Swal.fire({ icon:'success', title:'Sukses!', html: msg }); form.reset(); }
+    else{ Swal.fire('Gagal', msg, 'error'); }
+  }).submitForm(formData);
+});
+
+// Reset select biar label turun lagi
+form.addEventListener("reset", () => {
+  setTimeout(() => {
+    form.querySelectorAll("select").forEach(sel => sel.value = "");
+  }, 0);
+});
+</script>
+</body>
+</html>
